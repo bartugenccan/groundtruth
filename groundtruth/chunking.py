@@ -1,6 +1,15 @@
 """Chunking strategies. Each returns [start, end) spans over the cleaned text."""
 
-from groundtruth.clause_map import Span
+import re
+
+from groundtruth.clause_map import Span, blocks
+
+# Headings that start a new section. Bullets are not headings: they stay inside their section.
+HEADINGS = {
+    "ifab": re.compile(r"\d+\.\s|Law\s+\d+"),
+    "fiba": re.compile(r"(?:[A-Z]\.)?\d+(?:\.\d+)+\s|Article\s+\d+|RULE\s"),
+}
+SENTENCE_END = re.compile(r"(?<=[.!?:])\s+")
 
 
 def fixed_chunks(text: str, size: int, overlap: int) -> list[Span]:
@@ -26,4 +35,74 @@ def fixed_chunks(text: str, size: int, overlap: int) -> list[Span]:
         if end == n:
             break
         start += stride
+    return spans
+
+
+def sections(text: str, source: str) -> list[Span]:
+    """Split the text at heading blocks. Text before the first heading is a section too."""
+    heading = HEADINGS[source]
+    result: list[Span] = []
+    for start, line in blocks(text):
+        if not line:
+            continue
+        end = start + len(line)
+        if result and not heading.match(line):
+            result[-1] = (result[-1][0], end)  # continuation of the current section
+        else:
+            result.append((start, end))
+    return result
+
+
+def _pack(pieces: list[Span], max_size: int) -> list[Span]:
+    """Greedily merge neighbouring pieces while the merged span stays within max_size."""
+    packed: list[Span] = []
+    for start, end in pieces:
+        if packed and end - packed[-1][0] <= max_size:
+            packed[-1] = (packed[-1][0], end)
+        else:
+            packed.append((start, end))
+    return packed
+
+
+def _split(text: str, span: Span, max_size: int, level: int = 0) -> list[Span]:
+    """Recursive split of one span: lines, then sentences, then fixed windows."""
+    start, end = span
+    if end - start <= max_size:
+        return [span]
+
+    piece = text[start:end]
+    if level == 0:
+        separator = re.compile(r"\n")
+    elif level == 1:
+        separator = SENTENCE_END
+    else:
+        return [(start + a, start + b) for a, b in fixed_chunks(piece, max_size, 0)]
+
+    pieces: list[Span] = []
+    cursor = 0
+    for match in separator.finditer(piece):
+        pieces.append((start + cursor, start + match.start()))
+        cursor = match.end()
+    pieces.append((start + cursor, end))
+
+    result: list[Span] = []
+    for sub in pieces:
+        if sub[1] > sub[0]:
+            result.extend(_split(text, sub, max_size, level + 1))
+    return _pack(result, max_size)
+
+
+def structure_chunks(text: str, source: str, max_size: int) -> list[Span]:
+    """One chunk per section; sections longer than max_size are split recursively.
+
+    Sections are never merged with each other, so a chunk never crosses a heading.
+    """
+    if max_size <= 0:
+        raise ValueError(f"max_size must be positive, got {max_size}")
+    if source not in HEADINGS:
+        raise ValueError(f"unknown source: {source!r}")
+
+    spans: list[Span] = []
+    for section in sections(text, source):
+        spans.extend(_split(text, section, max_size))
     return spans
