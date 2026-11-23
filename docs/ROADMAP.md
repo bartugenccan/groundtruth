@@ -44,6 +44,7 @@ Break her checkpoint'in içinde yapılır, ayrı bir faz değildir. Beklenti ön
 - **Takvim:** W1 neredeyse bitti ve henüz commit yok. Kalan ~23 gün içinde yaklaşık 44 saat iş var.
 - **Golden set boyutu:** 50 soruyla başlanacak. 50 soruda tek bir sorunun düşmesi recall@10'u yaklaşık 2 puan oynatabilir. CP-05'te eşiğin hassasiyeti ölçülecek, gerekirse set büyütülecek.
 - **Etiket birimi:** Karara bağlandı (2026-11-12): madde adresi + "birlikte tam kapsama". Bkz. DECISIONS.
+- **Uzun etiketler (2026-11-23):** Madde haritasında etiket uzunluğu medyanı 394 karakter, 42 etiketin 14'ü 500'ün üstünde. `IFAB:12.4` (Disciplinary action) 13.044 karakter: 500'lük chunk'larla en az 27 chunk ister, birlikte tam kapsamayla recall@10'da hiç bulunamaz. `IFAB:3.2` (2.704) ve `IFAB:12.2` (2.371) da küçük chunk'larda zor. CP-04'te karar: etiketi alt başlığa daraltmak ya da sınırı kabul edip README "neler çalışmadı"ya yazmak.
 - **CI'da Ollama:** GitHub Actions'ta embedding nasıl üretilecek (önbellek, sabitlenmiş sonuçlar, yerel hook)? CP-05'te karar verilecek.
 - **Donanım ve sürüm:** Reranker modelinin 1080 Ti'da ve Python 3.14 ile çalıştığı doğrulanmadı. Ollama'nın rerank desteği de doğrulanmadı. CP-07'den önce küçük bir deneyle doğrulanacak.
 - **Korpus:** Rehber somut bir kullanım senaryosunun akılda kaldığını söylüyor. Korpus seçimi ve senaryo senin kararın.
