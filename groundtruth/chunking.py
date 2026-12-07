@@ -1,11 +1,11 @@
 """Chunking strategies. Each returns [start, end) spans over the cleaned text."""
 
-import math
 import re
 from collections.abc import Callable
 from itertools import pairwise
 
 from groundtruth.clause_map import Span, blocks
+from groundtruth.embed import cosine
 
 # Headings that start a new section. Bullets are not headings: they stay inside their section.
 HEADINGS = {
@@ -115,11 +115,6 @@ def structure_chunks(text: str, source: str, max_size: int) -> list[Span]:
     return spans
 
 
-def _cosine(a: list[float], b: list[float]) -> float:
-    dot = sum(x * y for x, y in zip(a, b, strict=True))
-    return dot / (math.hypot(*a) * math.hypot(*b))
-
-
 def _units(text: str) -> list[Span]:
     spans: list[Span] = []
     cursor = 0
@@ -147,7 +142,7 @@ def semantic_chunks(
     if not units:
         return []
     vectors = embed([text[a:b] for a, b in units])
-    similarity = [_cosine(a, b) for a, b in pairwise(vectors)]
+    similarity = [cosine(a, b) for a, b in pairwise(vectors)]
     lowest = sorted(range(len(similarity)), key=similarity.__getitem__)
     cuts = set(lowest[: round(len(similarity) * cut_fraction)])
 

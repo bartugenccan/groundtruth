@@ -149,3 +149,13 @@
 - **Decision:** IDCG = etiket sayısı.
 - **Rationale:** "Her chunk stratejisini aynı mutlak mükemmellik ölçeğine göre kıyaslamak gerekir." (learner)
 - **Consequences:** Etiketler ayrı chunk'lardaysa en iyi sonuç bile 1.0 altında kalır ([1, 2] → 0.815). Standart nDCG'den sapma; README'de belirtilmeli.
+
+## 2026-12-07 — Dense arama: tek liste, yabancı kitap sırasını korur
+
+**Status:** Accepted
+
+- **Context:** `completion_rank` yalnızca aralık görüyor; FIBA'nın 1000-1600'ü IFAB maddesini "tamamlayabiliyor".
+- **Options:** Yabancı satırı silmek · satırı yerinde bırakıp aralığını boşaltmak. (Tek ortak liste Claude'un önerisi, learner onayladı.)
+- **Decision:** İki kitabın chunk'ları tek listede sıralanır. Etiket sırası bulunurken öbür kitabın chunk'ı `(0, 0)` olur.
+- **Rationale:** İlk 3 chunk verilseydi madde elde olmazdı, 4. sıra gerekliydi (learner). Silmek sırayı 3'e çekerdi.
+- **Consequences:** Yanlış kitabın chunk'ları ilk k'da yer kaplar ve metriklere yansır.
