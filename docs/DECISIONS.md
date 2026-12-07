@@ -159,3 +159,15 @@
 - **Decision:** İki kitabın chunk'ları tek listede sıralanır. Etiket sırası bulunurken öbür kitabın chunk'ı `(0, 0)` olur.
 - **Rationale:** İlk 3 chunk verilseydi madde elde olmazdı, 4. sıra gerekliydi (learner). Silmek sırayı 3'e çekerdi.
 - **Consequences:** Yanlış kitabın chunk'ları ilk k'da yer kaplar ve metriklere yansır.
+
+## 2026-12-07 — Golden v2: `IFAB:12.4` alt bölümlere daraltıldı
+
+**Status:** Accepted
+
+- **Context:** `IFAB:12.4` (13 bin karakter) 31-34 chunk istiyor, ilk 10'da hiçbir yöntemle tamamlanamıyor. Etiket "cevap geldi" ile "gelmedi"yi ayırt edemiyor (q004, q013, q029).
+- **Options:** Olduğu gibi bırakıp README'de sınır olarak yazmak · cevabın olduğu kısma daraltmak
+- **Decision:** Daraltmak. q013 → `IFAB:12.4/celebration`, q029 ve q004 → `IFAB:12.4/sending-off` (alt bölümün tamamı).
+- **Rationale:** "Cevabın olduğu kısma daraltmak daha mantıklı." (learner)
+- **Consequences:** Etiket sonuçlar görüldükten **sonra** değişti. `golden/v1.jsonl` korunuyor, iki versiyonun sonucu da raporlanır. Alt bölüm sınırları `clause_map.SUBSECTIONS` içinde elle tanımlı.
+- **Ölçüm (2026-12-07):** v1 ve v2 tabloları birebir aynı: yeni etiketler de ilk 10'da tamamlanmıyor. q013 gereken chunk sıraları: structure [1, 70], fixed [1, 3, 57]. q029: structure [244, 331, 449], fixed [15, 262, 451, 559]. Etiketin değeri sonraki konfigürasyonlarda görülecek.
+- **Doğrulama (2026-12-07):** Learner q004, q013, q029'un yeni etiketlerini IFAB PDF'inde (görüntüleyici s.62) kontrol etti.

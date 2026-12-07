@@ -20,6 +20,22 @@ FIBA_CLAUSE = re.compile(r"(\d+(?:\.\d+)+)\s")
 FIBA_BOUNDARY = re.compile(r"Article\s+\d+|RULE\s|[A-Z]\.\d+(?:\.\d+)*\s")
 
 
+# Sub-clause labels for sections too long to ever complete in the top 10 (golden v2).
+# address -> (parent address, heading that starts it, heading that follows it)
+SUBSECTIONS = {
+    "IFAB:12.4/celebration": (
+        "IFAB:12.4",
+        "Celebration of a goal",
+        "Delaying the restart of play Referees",
+    ),
+    "IFAB:12.4/sending-off": (
+        "IFAB:12.4",
+        "Sending-off offences A player",
+        "Denying a goal or an obvious goal-scoring opportunity (DOGSO)",
+    ),
+}
+
+
 def blocks(text: str) -> list[tuple[int, str]]:
     """Every line of the cleaned text with its start offset."""
     result = []
@@ -109,9 +125,21 @@ def fiba_clause_map(text: str) -> dict[str, Span]:
     return spans
 
 
+def subsection_spans(text: str, spans: dict[str, Span]) -> dict[str, Span]:
+    """Spans of SUBSECTIONS inside their parent clause; fails if a heading is not found."""
+    result = {}
+    for address, (parent, first, following) in SUBSECTIONS.items():
+        low, high = spans[parent]
+        start = text.index(first, low, high)
+        end = text.index(following, start, high)
+        result[address] = (start, start + len(text[start:end].rstrip()))
+    return result
+
+
 def build_clause_map(doc: Document) -> dict[str, Span]:
     if doc.source == "ifab":
-        return ifab_clause_map(doc.text, doc.page_starts, ifab_page_laws(doc.raw_pages))
+        spans = ifab_clause_map(doc.text, doc.page_starts, ifab_page_laws(doc.raw_pages))
+        return spans | subsection_spans(doc.text, spans)
     if doc.source == "fiba":
         return fiba_clause_map(doc.text)
     raise ValueError(f"unknown source: {doc.source!r}")

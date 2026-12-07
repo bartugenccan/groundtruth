@@ -1,9 +1,10 @@
 """Dense baseline: chunk both rulebooks, retrieve for every golden question, report metrics.
 
-Run: python -m groundtruth.evaluate
+Run: python -m groundtruth.evaluate [golden file, default golden/v2.jsonl]
 """
 
 import json
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -21,7 +22,7 @@ from groundtruth.matching import completion_rank
 from groundtruth.metrics import ndcg_at_k, recall_at_k, reciprocal_rank
 from groundtruth.search import top_k
 
-GOLDEN = Path(__file__).resolve().parent.parent / "golden" / "v1.jsonl"
+GOLDEN = Path(__file__).resolve().parent.parent / "golden" / "v2.jsonl"
 MAX_SIZE = 500
 OVERLAP = 100
 K = 10
@@ -103,9 +104,9 @@ def format_table(results: dict[str, dict[str, dict[str, float]]]) -> str:
     return "\n".join(lines)
 
 
-def main() -> None:
+def main(golden: Path = GOLDEN) -> None:
     questions = [
-        json.loads(line) for line in GOLDEN.read_text().splitlines() if line.strip()
+        json.loads(line) for line in golden.read_text().splitlines() if line.strip()
     ]
     docs = {source: load(source) for source in PDFS}
     corpus = {s: (doc.text, build_clause_map(doc)) for s, doc in docs.items()}
@@ -134,4 +135,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(*map(Path, sys.argv[1:2]))

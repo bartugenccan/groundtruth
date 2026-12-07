@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from groundtruth import clause_map
 from groundtruth.clause_map import (
     blocks,
     build_clause_map,
@@ -121,3 +122,16 @@ def test_every_golden_label_is_in_the_real_clause_map():
         label for label in labels if label not in maps[label.split(":")[0].lower()]
     )
     assert missing == []
+
+
+def test_subsections_run_from_heading_to_next_heading(monkeypatch):
+    monkeypatch.setattr(clause_map, "SUBSECTIONS", {"X:1/b": ("X:1", "Beta", "Gamma")})
+    text = "Alpha one. Beta two. Gamma three."
+    a, b = clause_map.subsection_spans(text, {"X:1": (0, len(text))})["X:1/b"]
+    assert text[a:b] == "Beta two."
+
+
+def test_missing_subsection_heading_fails(monkeypatch):
+    monkeypatch.setattr(clause_map, "SUBSECTIONS", {"X:1/b": ("X:1", "Delta", "Gamma")})
+    with pytest.raises(ValueError):
+        clause_map.subsection_spans("Alpha Gamma", {"X:1": (0, 11)})

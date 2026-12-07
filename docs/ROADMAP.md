@@ -59,3 +59,4 @@ Break her checkpoint'in içinde yapılır, ayrı bir faz değildir. Beklenti ön
 - 2026-12-07: Chunk → etiket eşlemesi bitti (`matching.py`), metrikler tamamlanma sırası listesi alıyor, nDCG'de IDCG = etiket sayısı (DECISIONS). 66 test geçiyor. Kalan: semantic chunking, CP-03 teach-back. CP-04'te: eşlemede kaynak (IFAB/FIBA) ayrımı.
 - 2026-12-07: `semantic_chunks` eklendi (komşu cümle benzerliği, en düşük %20'de kesim, max 500). 72 test. Gerçek korpusta 50 karakterden kısa chunk: IFAB 132/803, FIBA 104/675 (yapıya duyarlı: 13/638, 110/788). CP-03 teach-back geçti, CP-03 kapandı. Sıradaki: CP-04.
 - 2026-12-07: CP-04 ilk sonuç satırı: dense recall@10 structure 0.475 / fixed 0.338 / semantic 0.312 (40 soru). `evaluate.py`, 79 test. Kalan: hata incelemesi, uzun etiket (`IFAB:12.4`) kararı, teach-back.
+- 2026-12-07: `golden/v2.jsonl` (`IFAB:12.4` alt bölümlere daraltıldı), sonuçlar v1 ile aynı. 81 test. Learner 3 yeni etiketi PDF'te doğruladı. Kalan: CP-04 teach-back.
