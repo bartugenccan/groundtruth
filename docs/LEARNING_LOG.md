@@ -29,3 +29,10 @@ Kanıta dayanır. Bir konu yalnızca teach-back veya küçük bir varyasyon çö
 - **Kanıt:** Bölünmüş maddede sıra = tamamlayan chunk (recall@3=0, recall@5=1, RR=0.2). Boşluk sorununa kendi çözümü: yalnızca boşluk olmayan konumlar + `text` parametresi. Transfer (max_size 500 → 200, 450 karakterlik madde): recall@1 = 0, recall@5 parçaların hepsine bağlı, golden set değişmez.
 - **Karışıklıklar:** Boşluk için ilk öneri "yalnızca bitiş indeksine bak". "Overlap varsa 2-3 chunk yeter" (en az 3 gerekir). nDCG'nin 1'i aşabilmesi anlatılınca anlaşıldı.
 - **Yazar:** `matching.py`, `semantic_chunks`, yeni `metrics.py` Claude; learner kanıtı sayılmaz.
+
+### 2026-12-07 — CP-04 Dense baseline
+- **Status:** Passed (transfer sorusu, ikinci denemede)
+- **Kanıt:** `top_k`'yı kendisi yazdı (comprehension ve `sorted(key=...)` sözdiziminde ipucu aldı). Yabancı kitap senaryosunda doğru sıranın 4 olduğunu söyledi. Sonuçtan sonra hipotez: semantic "maddeleri ortadan bölebiliyor" (ölçümle kısmen doğrulandı). Etiketi daraltma kararı. Transfer (iki etiket, biri 2. sırada, diğerinin parçaları 1/4/9): recall@5 0.5, recall@10 1.0, RR 0.5 doğru.
+- **Karışıklıklar:** İlk transferde tek etiketin iki chunk'ını iki etiket saydı (0.5, 1, 1; doğrusu 0, 1, 0.125).
+- **Pekiştir:** Chunk sırası ile etiketin tamamlanma sırası ayrımı. `ranks` listesi istendi, yazılmadı.
+- **Yazar:** `top_k` learner; `evaluate.py`, alt bölüm etiketleri ve testler Claude.
