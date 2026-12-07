@@ -23,3 +23,9 @@ Kanıta dayanır. Bir konu yalnızca teach-back veya küçük bir varyasyon çö
 - **Kanıt (birlikte tam kapsama, CP-01 pekiştirmesi kapandı):** Madde c7/c8'e bölünmüş, yalnızca c7 gelmiş → "bulunmaz, recall 0". Herhangi bir örtüşme kuralında "recall 1 olurdu, LLM maddenin yarısıyla cevap verirdi".
 - **Karışıklıklar:** MRR önce doğrusal azalan puan sanıldı. nDCG alıştırmasında IDCG bulunan isabetlerden hesaplandı. Kodda `ideal_isabet = k` ve `range(0, n+1)` (ZeroDivisionError). Negatif slice `ranked[:-1]` son eleman sanıldı. Teach-back'te recall'un "hiç sorun göstermediği" ve RR'ın eksik etiketi gördüğü söylendi; kontrol sorusuyla düzeldi (RR B'nin eksik olduğunu görmez).
 - **Pekiştir:** Recall tanımı tek etiketli dille anlatıldı ("ilk k'nın içinde mi"); çok etiketli tanım hesapta doğru. Chunk → etiket dönüşümünde etiketin hangi sırada sayılacağı (kapsamayı tamamlayan son chunk'ın sırası?) CP-03/04'te karara bağlanacak.
+
+### 2026-12-07 — CP-03 Chunking ve etiket eşlemesi
+- **Status:** Passed (transfer sorusu)
+- **Kanıt:** Bölünmüş maddede sıra = tamamlayan chunk (recall@3=0, recall@5=1, RR=0.2). Boşluk sorununa kendi çözümü: yalnızca boşluk olmayan konumlar + `text` parametresi. Transfer (max_size 500 → 200, 450 karakterlik madde): recall@1 = 0, recall@5 parçaların hepsine bağlı, golden set değişmez.
+- **Karışıklıklar:** Boşluk için ilk öneri "yalnızca bitiş indeksine bak". "Overlap varsa 2-3 chunk yeter" (en az 3 gerekir). nDCG'nin 1'i aşabilmesi anlatılınca anlaşıldı.
+- **Yazar:** `matching.py`, `semantic_chunks`, yeni `metrics.py` Claude; learner kanıtı sayılmaz.

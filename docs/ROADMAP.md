@@ -24,7 +24,7 @@
 | CP-00 | Embedding deneyi | İki cümlenin embedding'i alınmış, kosinüs elle hesaplanmış, boyut ve süre ölçülmüş | — | 1 | Done | Passed |
 | CP-01 | Korpus ve golden set v1 | Korpus seçilmiş, gerekçesi yazılmış. 50+ soru 4 kategoride, chunk'tan bağımsız etiketli, versiyonlu dosyada | CP-00 | 7 | Done | Passed |
 | CP-02 | Metrik çekirdeği | recall@k, MRR, nDCG fonksiyonları, elle hesaplanmış örneklere karşı pytest ile doğrulanmış | CP-01 | 3 | Done | Passed |
-| CP-03 | Ingestion ve 3 chunking | Sabit boyut, yapıya duyarlı ve semantic chunking seçilebilir. Chunk metadata'sı golden set etiketine eşlenebiliyor | CP-01 | 6 | In progress | Not assessed |
+| CP-03 | Ingestion ve 3 chunking | Sabit boyut, yapıya duyarlı ve semantic chunking seçilebilir. Chunk metadata'sı golden set etiketine eşlenebiliyor | CP-01 | 6 | Done | Passed |
 | CP-04 | Dense baseline | Uçtan uca ilk sonuç satırı: dense × 3 chunking, kategori bazında metrikler | CP-02, CP-03 | 4 | Not started | Not assessed |
 | CP-05 | CI kapısı | recall@10 baseline'dan 1 puandan fazla düşerse kırmızı. Bilerek bozulan bir değişiklikle kırmızı yandığı gösterilmiş | CP-04 | 4 | Not started | Not assessed |
 | CP-06 | BM25 ve RRF hybrid | Hybrid ve dense karşılaştırması tabloda, kapıdan geçen bir değişiklik olarak | CP-05 | 4 | Not started | Not assessed |
@@ -57,4 +57,4 @@ Break her checkpoint'in içinde yapılır, ayrı bir faz değildir. Beklenti ön
 - 2026-11-15: CP-02 başladı. recall@k, MRR, nDCG elle hesaplandı. Kararlar: cevapsız sorular metriklere girmez; recall@k standart (kesirli) tanım. `recall_at_k` + 4 test geçti (61866fc). Sıradaki: `reciprocal_rank`, sonra `ndcg_at_k`.
 - 2026-12-07: CP-03 sürüyor (son kod 2026-11-23). Biten: PDF çıkarma, temizlik, madde haritası, sabit ve yapıya duyarlı chunking; 53 test geçiyor. Kalan: chunk → etiket eşlemesi, semantic chunking, CP-03 teach-back. 3 Aralık hedef tarihi geçti.
 - 2026-12-07: Chunk → etiket eşlemesi bitti (`matching.py`), metrikler tamamlanma sırası listesi alıyor, nDCG'de IDCG = etiket sayısı (DECISIONS). 66 test geçiyor. Kalan: semantic chunking, CP-03 teach-back. CP-04'te: eşlemede kaynak (IFAB/FIBA) ayrımı.
-- 2026-12-07: `semantic_chunks` eklendi (komşu cümle benzerliği, en düşük %20'de kesim, max 500). 72 test. Gerçek korpusta 50 karakterden kısa chunk: IFAB 132/803, FIBA 104/675 (yapıya duyarlı: 13/638, 110/788). Kalan: CP-03 teach-back.
+- 2026-12-07: `semantic_chunks` eklendi (komşu cümle benzerliği, en düşük %20'de kesim, max 500). 72 test. Gerçek korpusta 50 karakterden kısa chunk: IFAB 132/803, FIBA 104/675 (yapıya duyarlı: 13/638, 110/788). CP-03 teach-back geçti, CP-03 kapandı. Sıradaki: CP-04.
