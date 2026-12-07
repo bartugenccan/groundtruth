@@ -1,6 +1,9 @@
 """Chunking strategies. Each returns [start, end) spans over the cleaned text."""
 
+import math
 import re
+from collections.abc import Callable
+from itertools import pairwise
 
 from groundtruth.clause_map import Span, blocks
 
@@ -10,6 +13,10 @@ HEADINGS = {
     "fiba": re.compile(r"(?:[A-Z]\.)?\d+(?:\.\d+)+\s|Article\s+\d+|RULE\s"),
 }
 SENTENCE_END = re.compile(r"(?<=[.!?:])\s+")
+# Units compared by the semantic chunker. A "." after a digit ("7. The ball") does not end one.
+UNIT_BREAK = re.compile(r"\n|(?<=[!?:])\s+|(?<=\.)(?<!\d\.)\s+")
+
+Embedder = Callable[[list[str]], list[list[float]]]
 
 
 def fixed_chunks(text: str, size: int, overlap: int) -> list[Span]:
@@ -106,3 +113,49 @@ def structure_chunks(text: str, source: str, max_size: int) -> list[Span]:
     for section in sections(text, source):
         spans.extend(_split(text, section, max_size))
     return spans
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b, strict=True))
+    return dot / (math.hypot(*a) * math.hypot(*b))
+
+
+def _units(text: str) -> list[Span]:
+    spans: list[Span] = []
+    cursor = 0
+    for match in UNIT_BREAK.finditer(text):
+        spans.append((cursor, match.start()))
+        cursor = match.end()
+    spans.append((cursor, len(text)))
+    return [(a, b) for a, b in spans if text[a:b].strip()]
+
+
+def semantic_chunks(
+    text: str, embed: Embedder, max_size: int, cut_fraction: float = 0.2
+) -> list[Span]:
+    """Cut between the neighbouring units whose embeddings are least similar.
+
+    `cut_fraction` of all unit boundaries become cuts, so the threshold follows the
+    document's own score distribution. Chunks longer than max_size are split further.
+    """
+    if max_size <= 0:
+        raise ValueError(f"max_size must be positive, got {max_size}")
+    if not 0 <= cut_fraction <= 1:
+        raise ValueError(f"cut_fraction must be in [0, 1], got {cut_fraction}")
+
+    units = _units(text)
+    if not units:
+        return []
+    vectors = embed([text[a:b] for a, b in units])
+    similarity = [_cosine(a, b) for a, b in pairwise(vectors)]
+    lowest = sorted(range(len(similarity)), key=similarity.__getitem__)
+    cuts = set(lowest[: round(len(similarity) * cut_fraction)])
+
+    groups = [units[0]]
+    for i, (start, end) in enumerate(units[1:]):
+        if i in cuts:
+            groups.append((start, end))
+        else:
+            groups[-1] = (groups[-1][0], end)
+
+    return [span for group in groups for span in _split(text, group, max_size)]
