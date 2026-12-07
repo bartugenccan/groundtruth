@@ -119,3 +119,33 @@
 - **Rationale:** "İşimizi kolaylaştırdığını düşünüyorum, sıralı olması falan; pypdf aracı işimize yarıyor bu projede." (learner)
 - **Consequences:** FIBA çıkarımı bu deneyde sınanmadı, çıkarıcının ilk kontrolü FIBA olacak. Temizlik kuralı değişirse harita ve chunk'lar yeniden üretilir. Çıkarılan metin telif nedeniyle `corpus/` altında yerel kalır.
 - **Revisit when:** Etiketlenen bir madde sırası karışık bir sayfaya (ör. IFAB 115-118) düşerse.
+
+## 2026-12-07 — Bölünmüş madde, tamamlandığı sırada bulunmuş sayılır
+
+**Status:** Accepted
+
+- **Context:** "Birlikte tam kapsama" kuralında bir madde birden çok chunk'a bölünebiliyor ve parçalar farklı sıralarda gelebiliyor.
+- **Decision:** Etiketin sırası, maddeyi tamamlayan chunk'ın sırasıdır (parçalar 2 ve 5'te → 5).
+- **Rationale:** "Aradığımız madde A + B olduğu için 5. sırada aradığımız maddeyi bulmuş oluyoruz." (learner)
+- **Consequences:** Bu örnekte recall@3 = 0, recall@5 = 1, RR = 0.2.
+- **Ek (2026-12-07):** Kapsamada boşluk karakterleri (`\n` dahil) aranmaz; chunker'lar bölümler arasındaki satır sonunu hiçbir chunk'a koymuyor.
+
+## 2026-12-07 — Metrikler tamamlanma sıralarını alır
+
+**Status:** Accepted
+
+- **Context:** Bir chunk iki etiketi aynı sırada tamamlayabiliyor; `ranked: list[str]` her sırada tek kimlik taşıyor.
+- **Options:** Etiket başına tamamlanma sırası (`[3, 3, None]`) · her sıra için etiket kümesi
+- **Decision:** Metrik fonksiyonları etiket başına tamamlanma sırası listesini alır.
+- **Rationale:** "completion_rank zaten bir sıra listesi üretiyor; yapay bir ranked listesine çevirip geri açmak gereksiz bir ara katman." (learner)
+- **Consequences:** `metrics.py` ve testleri değişecek. nDCG'de aynı sırada birden çok etiket durumu ayrıca karara bağlanacak.
+
+## 2026-12-07 — nDCG'de IDCG = etiket sayısı
+
+**Status:** Accepted
+
+- **Context:** Tek chunk iki etiketi tamamlayınca eski IDCG ile nDCG 1.23 çıkıyordu.
+- **Options:** IDCG = etiket sayısı · aynı sıradakileri tek puan saymak · sonucu 1'de kesmek
+- **Decision:** IDCG = etiket sayısı.
+- **Rationale:** "Her chunk stratejisini aynı mutlak mükemmellik ölçeğine göre kıyaslamak gerekir." (learner)
+- **Consequences:** Etiketler ayrı chunk'lardaysa en iyi sonuç bile 1.0 altında kalır ([1, 2] → 0.815). Standart nDCG'den sapma; README'de belirtilmeli.

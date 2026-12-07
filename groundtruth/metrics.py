@@ -1,46 +1,33 @@
+"""Retrieval metrics over completion ranks.
+
+`ranks` has one entry per relevant label: the 1-based rank at which the label was completed,
+or None if it never was (see matching.completion_rank). Two labels may share a rank.
+"""
+
 import math
 
+Ranks = list[int | None]
 
-def recall_at_k(ranked: list[str], relevant: set[str], k: int) -> float:
-    if not relevant:
-        raise ValueError("Relevant set cannot be empty.")
+
+def _hits(ranks: Ranks, k: int) -> list[int]:
+    if not ranks:
+        raise ValueError("ranks cannot be empty: the question has no relevant label")
     if k <= 0:
         raise ValueError("k cannot be zero or below zero")
-
-    values: list[str] = ranked[:k]
-    intersection_values = set(values) & relevant
-    return len(intersection_values) / len(relevant)
+    return [r for r in ranks if r is not None and r <= k]
 
 
-def reciprocal_rank(ranked: list[str], relevant: set[str], k: int) -> float:
-    if not relevant:
-        raise ValueError("Relevant set cannot be empty.")
-    if k <= 0:
-        raise ValueError("k cannot be zero or below zero")
-
-    for i, doc_id in enumerate(ranked[:k], start=1):
-        if doc_id in relevant:
-            return 1 / i
-
-    return 0.0
+def recall_at_k(ranks: Ranks, k: int) -> float:
+    return len(_hits(ranks, k)) / len(ranks)
 
 
-def ndcg_at_k(ranked: list[str], relevant: set[str], k: int) -> float:
-    if not relevant:
-        raise ValueError("Relevant set cannot be empty.")
-    if k <= 0:
-        raise ValueError("k cannot be zero or below zero")
+def reciprocal_rank(ranks: Ranks, k: int) -> float:
+    hits = _hits(ranks, k)
+    return 1 / min(hits) if hits else 0.0
 
-    dcg = 0
 
-    for i, doc_id in enumerate(ranked[:k], start=1):
-        if doc_id in relevant:
-            dcg += 1 / math.log2(i + 1)
-
-    ideal_accuracy = min(len(relevant), k)
-    idcg = 0
-
-    for i in range(1, ideal_accuracy + 1):
-        idcg += 1 / math.log2(i + 1)
-
-    return dcg / idcg
+def ndcg_at_k(ranks: Ranks, k: int) -> float:
+    # The ideal puts every label at rank 1 (one chunk can complete several), so IDCG is the
+    # label count. Labels in separate chunks therefore cannot reach 1.0.
+    dcg = sum(1 / math.log2(r + 1) for r in _hits(ranks, k))
+    return dcg / len(ranks)
