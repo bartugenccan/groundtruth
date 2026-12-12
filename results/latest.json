@@ -1,8 +1,8 @@
 {
-  "fingerprint": "13213139eba6c1d82340037bd45ff79cc63f5f157fbd83bf0ebe7eb56206cf41",
+  "fingerprint": "d13896cb7808f377536759399fb58179ddf4c492082ec0c94b011bb0afa90b9e",
   "recall@10": {
-    "fixed": 0.3375,
-    "structure": 0.475,
-    "semantic": 0.3125
+    "fixed": 0.0,
+    "structure": 0.0,
+    "semantic": 0.0
   }
 }

@@ -26,8 +26,8 @@ from groundtruth.metrics import ndcg_at_k, recall_at_k, reciprocal_rank
 from groundtruth.search import top_k
 
 GOLDEN = Path(__file__).resolve().parent.parent / "golden" / "v2.jsonl"
-MAX_SIZE = 500
-OVERLAP = 100
+MAX_SIZE = 50
+OVERLAP = 10
 K = 10
 CATEGORIES = ["single", "multi", "ambiguous"]  # unanswerable questions have no labels
 METRICS: dict[str, Callable[[list[int | None]], float]] = {
