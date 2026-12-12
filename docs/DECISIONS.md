@@ -171,3 +171,13 @@
 - **Consequences:** Etiket sonuçlar görüldükten **sonra** değişti. `golden/v1.jsonl` korunuyor, iki versiyonun sonucu da raporlanır. Alt bölüm sınırları `clause_map.SUBSECTIONS` içinde elle tanımlı.
 - **Ölçüm (2026-12-07):** v1 ve v2 tabloları birebir aynı: yeni etiketler de ilk 10'da tamamlanmıyor. q013 gereken chunk sıraları: structure [1, 70], fixed [1, 3, 57]. q029: structure [244, 331, 449], fixed [15, 262, 451, 559]. Etiketin değeri sonraki konfigürasyonlarda görülecek.
 - **Doğrulama (2026-12-07):** Learner q004, q013, q029'un yeni etiketlerini IFAB PDF'inde (görüntüleyici s.62) kontrol etti.
+
+## 2026-12-11 — CI kapısı: yerelde ölç, CI'da parmak izi ve eşik kontrolü
+
+**Status:** Accepted
+
+- **Context:** CI'da telifli korpus ve Ollama yok, retrieval orada yeniden hesaplanamıyor.
+- **Options:** Sonucu yerelde üretip commit'lemek · CI'da korpus indirip Ollama kurmak (indirme erişimi doğrulanmadı)
+- **Decision:** `evaluate --save` yerelde `results/latest.json` yazar; CI parmak izini ve `recall@10`'un `baseline.json`'dan 0.01'den fazla düşmediğini kontrol eder. (Claude önerisi, learner onayladı.)
+- **Rationale:** Learner: hesap CI'da yapılamıyorsa kendi makinesinde yapılmalı; bozuk sonuçlu PR kabul edilmemeli.
+- **Consequences:** Kapı kazara bozulmayı yakalar, elle düzenlenmiş `latest.json`'u yakalamaz. Parmak izine Ollama model sürümü ve PDF içeriği girmez. 40 soruda tek soru kaybı bile eşiği aşar.

@@ -1,6 +1,8 @@
 """Dense baseline: chunk both rulebooks, retrieve for every golden question, report metrics.
 
-Run: python -m groundtruth.evaluate [golden file, default golden/v2.jsonl]
+Run: python -m groundtruth.evaluate [golden file, default golden/v2.jsonl] [--save]
+
+--save writes results/latest.json for the CI gate (see gate.py); default golden file only.
 """
 
 import json
@@ -18,6 +20,7 @@ from groundtruth.chunking import (
 from groundtruth.clause_map import Span, build_clause_map
 from groundtruth.corpus import PDFS, load
 from groundtruth.embed import embed
+from groundtruth.gate import LATEST, fingerprint
 from groundtruth.matching import completion_rank
 from groundtruth.metrics import ndcg_at_k, recall_at_k, reciprocal_rank
 from groundtruth.search import top_k
@@ -104,7 +107,9 @@ def format_table(results: dict[str, dict[str, dict[str, float]]]) -> str:
     return "\n".join(lines)
 
 
-def main(golden: Path = GOLDEN) -> None:
+def main(golden: Path = GOLDEN, save: bool = False) -> None:
+    if save and golden != GOLDEN:
+        raise SystemExit("--save only works with the default golden file")
     questions = [
         json.loads(line) for line in golden.read_text().splitlines() if line.strip()
     ]
@@ -133,6 +138,17 @@ def main(golden: Path = GOLDEN) -> None:
     print()
     print(format_table(results))
 
+    if save:
+        latest = {
+            "fingerprint": fingerprint(),
+            "recall@10": {
+                n: round(g["all"]["recall@10"], 4) for n, g in results.items()
+            },
+        }
+        LATEST.write_text(json.dumps(latest, indent=2) + "\n")
+        print(f"\nsaved {LATEST}")
+
 
 if __name__ == "__main__":
-    main(*map(Path, sys.argv[1:2]))
+    args = [a for a in sys.argv[1:] if a != "--save"]
+    main(*map(Path, args[:1]), save="--save" in sys.argv)

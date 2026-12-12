@@ -26,7 +26,7 @@
 | CP-02 | Metrik çekirdeği | recall@k, MRR, nDCG fonksiyonları, elle hesaplanmış örneklere karşı pytest ile doğrulanmış | CP-01 | 3 | Done | Passed |
 | CP-03 | Ingestion ve 3 chunking | Sabit boyut, yapıya duyarlı ve semantic chunking seçilebilir. Chunk metadata'sı golden set etiketine eşlenebiliyor | CP-01 | 6 | Done | Passed |
 | CP-04 | Dense baseline | Uçtan uca ilk sonuç satırı: dense × 3 chunking, kategori bazında metrikler | CP-02, CP-03 | 4 | Done | Passed |
-| CP-05 | CI kapısı | recall@10 baseline'dan 1 puandan fazla düşerse kırmızı. Bilerek bozulan bir değişiklikle kırmızı yandığı gösterilmiş | CP-04 | 4 | Not started | Not assessed |
+| CP-05 | CI kapısı | recall@10 baseline'dan 1 puandan fazla düşerse kırmızı. Bilerek bozulan bir değişiklikle kırmızı yandığı gösterilmiş | CP-04 | 4 | In progress | Not assessed |
 | CP-06 | BM25 ve RRF hybrid | Hybrid ve dense karşılaştırması tabloda, kapıdan geçen bir değişiklik olarak | CP-05 | 4 | Not started | Not assessed |
 | CP-07 | Reranker | Reranker açık/kapalı, kalite ve gecikme birlikte ölçülmüş | CP-06 | 5 | Not started | Not assessed |
 | CP-08 | Generation, citation, "bilmiyorum" | Citation'lı cevap, cevapsız sorularda yapılandırılmış ret. Faithfulness ve answer relevance retrieval'dan ayrı raporlanıyor | CP-07 | 6 | Not started | Not assessed |
@@ -60,3 +60,4 @@ Break her checkpoint'in içinde yapılır, ayrı bir faz değildir. Beklenti ön
 - 2026-12-07: `semantic_chunks` eklendi (komşu cümle benzerliği, en düşük %20'de kesim, max 500). 72 test. Gerçek korpusta 50 karakterden kısa chunk: IFAB 132/803, FIBA 104/675 (yapıya duyarlı: 13/638, 110/788). CP-03 teach-back geçti, CP-03 kapandı. Sıradaki: CP-04.
 - 2026-12-07: CP-04 ilk sonuç satırı: dense recall@10 structure 0.475 / fixed 0.338 / semantic 0.312 (40 soru). `evaluate.py`, 79 test. Kalan: hata incelemesi, uzun etiket (`IFAB:12.4`) kararı, teach-back.
 - 2026-12-07: `golden/v2.jsonl` (`IFAB:12.4` alt bölümlere daraltıldı), sonuçlar v1 ile aynı. 81 test. Learner 3 yeni etiketi PDF'te doğruladı. CP-04 transfer sorusu geçti, CP-04 kapandı. Sıradaki: CP-05 CI kapısı.
+- 2026-12-11: CP-05 kod yazıldı (`gate.py`, `ci.yml`, `results/`), yerelde gate yeşil. 2026-12-12: bilerek bozma yerelde iki yoldan kırmızı (BUGLOG). Kalan: Actions'ın gerçek koşusu (kırmızı PR dahil), eşik hassasiyeti ölçümü.
