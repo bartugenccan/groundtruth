@@ -10,7 +10,7 @@ Hybrid RAG and retrieval evaluation: prove with numbers, not impressions, whethe
 - [ ] Golden set of at least 50 questions (drafted by Claude, every question verified by a human against the source PDF): single-source, multi-source, unanswerable, ambiguous
 - [ ] 3 configurations compared: chunk size, hybrid vs. dense, reranker on/off
 - [ ] Results table (recall@k, MRR, nDCG, per category) and a recommendation with its trade-offs spelled out
-- [ ] CI gate: a PR fails if recall@10 drops by more than 1 point, demonstrated with a deliberately broken change
+- [x] CI gate: a PR fails if recall@10 drops by more than 1 point, demonstrated with a deliberately broken change ([PR #1](https://github.com/bartugenccan/groundtruth/pull/1), closed unmerged)
 - [ ] Error analysis of the 5 questions that still fail
 - [ ] README order: one-line result → table → diagram → decisions → what didn't work
 

@@ -181,3 +181,5 @@
 - **Decision:** `evaluate --save` yerelde `results/latest.json` yazar; CI parmak izini ve `recall@10`'un `baseline.json`'dan 0.01'den fazla düşmediğini kontrol eder. (Claude önerisi, learner onayladı.)
 - **Rationale:** Learner: hesap CI'da yapılamıyorsa kendi makinesinde yapılmalı; bozuk sonuçlu PR kabul edilmemeli.
 - **Consequences:** Kapı kazara bozulmayı yakalar, elle düzenlenmiş `latest.json`'u yakalamaz. Parmak izine Ollama model sürümü ve PDF içeriği girmez. 40 soruda tek soru kaybı bile eşiği aşar.
+- **Kanıt (2026-12-12):** `main` yeşil; bozuk PR kırmızı yandı ve merge edilmeden kapatıldı: https://github.com/bartugenccan/groundtruth/pull/1 (commit f53c597; learner gözledi).
+- **Sınır:** Eşik 0.01, golden set 40 cevaplanabilir soru: tek etiketli bir sorunun düşmesi ortalamayı 0.025 oynatır, yani kapı "herhangi bir soru kaybı" düzeyinde hassas.

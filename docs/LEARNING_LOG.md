@@ -36,3 +36,9 @@ Kanıta dayanır. Bir konu yalnızca teach-back veya küçük bir varyasyon çö
 - **Karışıklıklar:** İlk transferde tek etiketin iki chunk'ını iki etiket saydı (0.5, 1, 1; doğrusu 0, 1, 0.125).
 - **Pekiştir:** Chunk sırası ile etiketin tamamlanma sırası ayrımı. `ranks` listesi istendi, yazılmadı.
 - **Yazar:** `top_k` learner; `evaluate.py`, alt bölüm etiketleri ve testler Claude.
+
+### 2026-12-12 — CP-05 CI kapısı
+- **Status:** Not assessed (learner tasarım sorularını ve teach-back'i geçmek istedi)
+- **Kanıt:** Hesabın CI'da yapılamayacağını kendisi çıkardı ve "evaluate çalıştırıldı mı" kontrolünü önerdi. Commit, push, bozuk PR ve kapatmayı kendisi yaptı.
+- **Tanıtılan:** GitHub Actions akışı, hash/parmak izi.
+- **Yazar:** `gate.py`, `ci.yml`, testler Claude.
