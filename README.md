@@ -25,3 +25,7 @@ Hybrid RAG and retrieval evaluation: prove with numbers, not impressions, whethe
 7. [ ] CI gate and packaging
 
 **One layer down:** How much memory does the index take? Where does a query's time go? Measure it.
+
+## License
+
+[MIT](LICENSE). The IFAB and FIBA rulebooks belong to their publishers. They are not in this repository and the license does not cover them.
