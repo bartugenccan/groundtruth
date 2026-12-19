@@ -65,6 +65,46 @@ def label_ranks(
     return ranks
 
 
+def score_questions(
+    questions: list[dict],
+    corpus: Corpus,
+    chunks: list[Chunk],
+    embed_docs: Embedder,
+    embed_query: Embedder,
+) -> list[dict]:
+    """One row per answerable question: its id, category and every metric.
+
+    Rows stay per question so that a later comparison can pair the same
+    question across two runs (bootstrap, paired differences).
+    """
+    answerable = [q for q in questions if q["labels"]]
+    chunk_vectors = embed_docs([corpus[s][0][a:b] for s, (a, b) in chunks])
+    query_vectors = embed_query([q["question"] for q in answerable])
+
+    rows = []
+    for question, query in zip(answerable, query_vectors, strict=True):
+        retrieved = [chunks[i] for i in top_k(query, chunk_vectors, K)]
+        ranks = label_ranks(question["labels"], corpus, retrieved)
+        rows.append(
+            {"id": question.get("id"), "category": question["category"]}
+            | {name: metric(ranks) for name, metric in METRICS.items()}
+        )
+    return rows
+
+
+def summarize(rows: list[dict]) -> dict[str, dict[str, float]]:
+    """Mean of every metric per category and over all rows."""
+    groups: dict[str, list[dict]] = {}
+    for row in rows:
+        for group in (row["category"], "all"):
+            groups.setdefault(group, []).append(row)
+    return {
+        group: {"n": len(members)}
+        | {m: sum(r[m] for r in members) / len(members) for m in METRICS}
+        for group, members in groups.items()
+    }
+
+
 def evaluate(
     questions: list[dict],
     corpus: Corpus,
@@ -73,23 +113,7 @@ def evaluate(
     embed_query: Embedder,
 ) -> dict[str, dict[str, float]]:
     """Mean of every metric per category and over all answerable questions."""
-    answerable = [q for q in questions if q["labels"]]
-    chunk_vectors = embed_docs([corpus[s][0][a:b] for s, (a, b) in chunks])
-    query_vectors = embed_query([q["question"] for q in answerable])
-
-    scores: dict[str, list[dict[str, float]]] = {}
-    for question, query in zip(answerable, query_vectors, strict=True):
-        retrieved = [chunks[i] for i in top_k(query, chunk_vectors, K)]
-        ranks = label_ranks(question["labels"], corpus, retrieved)
-        row = {name: metric(ranks) for name, metric in METRICS.items()}
-        for group in (question["category"], "all"):
-            scores.setdefault(group, []).append(row)
-
-    return {
-        group: {"n": len(rows)}
-        | {m: sum(r[m] for r in rows) / len(rows) for m in METRICS}
-        for group, rows in scores.items()
-    }
+    return summarize(score_questions(questions, corpus, chunks, embed_docs, embed_query))
 
 
 def format_table(results: dict[str, dict[str, dict[str, float]]]) -> str:
@@ -124,15 +148,17 @@ def main(golden: Path = GOLDEN, save: bool = False) -> None:
         ),
     }
 
-    results = {}
+    results, per_question = {}, {}
     for name, chunker in chunkers.items():
         started = time.perf_counter()
         chunks = [
             (s, span) for s, (text, _) in corpus.items() for span in chunker(text, s)
         ]
-        results[name] = evaluate(
+        rows = score_questions(
             questions, corpus, chunks, embed_documents, embed_queries
         )
+        results[name] = summarize(rows)
+        per_question[name] = {r["id"]: round(r["recall@10"], 4) for r in rows}
         print(f"{name}: {len(chunks)} chunks, {time.perf_counter() - started:.1f} s")
 
     print()
@@ -144,6 +170,8 @@ def main(golden: Path = GOLDEN, save: bool = False) -> None:
             "recall@10": {
                 n: round(g["all"]["recall@10"], 4) for n, g in results.items()
             },
+            # recall@10 of every question, so two runs can be paired question by question
+            "per_question": {"recall@10": per_question},
         }
         LATEST.write_text(json.dumps(latest, indent=2) + "\n")
         print(f"\nsaved {LATEST}")
